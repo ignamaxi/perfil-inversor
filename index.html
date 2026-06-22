@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil del Inversor</title>
+<style>
+  :root{
+    --navy:#1F3864; --accent:#2E75B6; --light:#DDEBF7; --grey:#F2F2F2;
+    --green:#548235; --greenbg:#E2EFDA; --red:#C00000; --amber:#BA7517;
+    --text:#222; --muted:#666; --border:#dcdcdc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:#eef1f5; color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.5;
+    -webkit-tap-highlight-color:transparent;}
+  .wrap{max-width:760px; margin:0 auto; padding:0 0 60px;}
+  header{background:var(--navy); color:#fff; padding:28px 28px 24px;}
+  header h1{margin:0; font-size:24px; font-weight:600; letter-spacing:.2px;}
+  header p{margin:6px 0 0; color:#b9cce6; font-size:14px;}
+  main{padding:0 22px;}
+  .card{background:#fff; border:1px solid var(--border); border-radius:12px;
+    padding:20px 22px; margin:18px 0;}
+  .sec-label{font-size:12px; font-weight:700; color:var(--accent); text-transform:uppercase;
+    letter-spacing:.6px; margin:0 0 14px;}
+  .field{margin:0 0 16px;}
+  .field>label{display:block; font-size:14px; font-weight:600; color:var(--navy); margin:0 0 7px;}
+  input[type=text],input[type=number],select,textarea{
+    width:100%; padding:10px 12px; font-size:15px; border:1px solid var(--border);
+    border-radius:8px; background:#fff; font-family:inherit; color:var(--text);}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(46,117,182,.15);}
+  textarea{resize:vertical; min-height:54px;}
+  .row{display:flex; gap:14px; flex-wrap:wrap;}
+  .row>.field{flex:1; min-width:180px;}
+  .q{margin:0 0 18px; padding:0 0 16px; border-bottom:1px solid #eee;}
+  .q:last-child{border-bottom:none;}
+  .q-title{font-size:15px; font-weight:600; color:var(--navy); margin:0 0 10px;}
+  .opt{display:flex; align-items:center; gap:10px; padding:9px 12px; margin:6px 0;
+    border:1px solid var(--border); border-radius:8px; cursor:pointer; font-size:14px;
+    transition:background-color .12s, border-color .12s;}
+  @media(hover:hover){.opt:hover{border-color:var(--accent); background:#f7fafd;}}
+  .opt input{accent-color:var(--accent); width:17px; height:17px; flex:none;}
+  .opt.sel{border-color:var(--accent); background:var(--light);}
+  .opt .num{margin-left:auto; font-size:12px; color:#9aa; font-weight:600;}
+  /* resultado */
+  #resultado{position:sticky; bottom:0; margin-top:8px; transform:translateZ(0); will-change:transform;}
+  .res-card{background:var(--navy); color:#fff; border-radius:12px; padding:18px 22px; contain:layout paint;}
+  .res-top{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
+  .res-top .perfil{font-size:20px; font-weight:600;}
+  .res-top .score{font-size:14px; color:#b9cce6;}
+  .alloc{margin:14px 0 0; display:flex; flex-direction:column; gap:9px;}
+  .bar-row .bar-lbl{display:flex; justify-content:space-between; font-size:13px; margin:0 0 3px;}
+  .bar-track{height:9px; background:rgba(255,255,255,.18); border-radius:5px; overflow:hidden;}
+  .bar-fill{height:100%;}
+  .note{font-size:12.5px; color:#cdd; margin:12px 0 0; padding:9px 12px;
+    background:rgba(255,255,255,.08); border-left:3px solid var(--amber); border-radius:0 6px 6px 0;}
+  .btn{display:flex; align-items:center; justify-content:center; gap:9px; width:100%;
+    margin:14px 0 0; padding:14px; font-size:16px; font-weight:600; border:none; border-radius:10px;
+    cursor:pointer; font-family:inherit;}
+  .btn-wa{background:#25D366; color:#0a3d1c;}
+  .btn-wa:hover{background:#20bd5a;}
+  .btn-copy{background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4); margin-top:8px; font-size:13px; padding:9px;}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .miss{font-size:12.5px; color:#ffd; margin:10px 0 0; text-align:center;}
+  footer{padding:20px 24px; font-size:12px; color:var(--muted); text-align:center;}
+  @media(max-width:560px){header{padding:22px 20px} main{padding:0 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="jsbanner" style="background:#C00000;color:#fff;padding:15px 20px;text-align:center;font-size:15px;line-height:1.5;">
+    <strong>Para completar el formulario, abrilo en tu navegador.</strong><br>
+    Estás en una vista previa que no deja interactuar. Tocá el menú <strong>⋮ / ⋯ / Compartir (↑)</strong> arriba a la derecha y elegí <strong>“Abrir en el navegador”</strong> (Chrome o Safari).
+  </div>
+  <header>
+    <h1>Perfil del inversor</h1>
+    <p>Completá el cuestionario y mirá tu perfil y cartera sugerida al instante.</p>
+  </header>
+  <main>
+    <div class="card">
+      <p class="sec-label">Tus datos</p>
+      <div class="row">
+        <div class="field"><label>Nombre y apellido</label><input type="text" id="nombre" placeholder="Tu nombre"></div>
+        <div class="field"><label>Contacto (opcional)</label><input type="text" id="contacto" placeholder="Mail o teléfono"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="sec-label">Cuestionario · 8 preguntas</p>
+      <div id="preguntas">
+        <div class="q"><p class="q-title">1. ¿Cuándo vas a necesitar este dinero?</p>
+          <label class="opt"><input type="radio" name="q0" value="1"><span>Menos de 2 años</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q0" value="2"><span>2 a 5 años</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q0" value="3"><span>5 a 10 años</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q0" value="4"><span>Más de 10 años</span><span class="num">4</span></label>
+        </div>
+        <div class="q"><p class="q-title">2. ¿Cuál es tu objetivo principal?</p>
+          <label class="opt"><input type="radio" name="q1" value="1"><span>Preservar el capital, no perder</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q1" value="2"><span>Generar una renta estable</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q1" value="3"><span>Crecer de forma equilibrada</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q1" value="4"><span>Maximizar crecimiento, banco la volatilidad</span><span class="num">4</span></label>
+        </div>
+        <div class="q"><p class="q-title">3. Si tu inversión cae 20% en un mes, ¿qué hacés?</p>
+          <label class="opt"><input type="radio" name="q2" value="1"><span>Vendo todo, no aguanto</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q2" value="2"><span>Vendo una parte</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q2" value="3"><span>No toco nada, espero</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q2" value="4"><span>Compro más, está barato</span><span class="num">4</span></label>
+        </div>
+        <div class="q"><p class="q-title">4. ¿Cuál es tu experiencia invirtiendo?</p>
+          <label class="opt"><input type="radio" name="q3" value="1"><span>Nula, es mi primera vez</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q3" value="2"><span>Básica (plazo fijo, FCI)</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q3" value="3"><span>Media (acciones, bonos, CEDEARs)</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q3" value="4"><span>Alta (opero activo, entiendo riesgo)</span><span class="num">4</span></label>
+        </div>
+        <div class="q"><p class="q-title">5. ¿Cuánto podés perder sin afectar tu vida?</p>
+          <label class="opt"><input type="radio" name="q4" value="1"><span>Nada, necesito este dinero</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q4" value="2"><span>Hasta 10%</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q4" value="3"><span>Hasta 25%</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q4" value="4"><span>25% o más, es capital que me sobra</span><span class="num">4</span></label>
+        </div>
+        <div class="q"><p class="q-title">6. ¿Cómo son tus ingresos?</p>
+          <label class="opt"><input type="radio" name="q5" value="1"><span>Inestables / variables</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q5" value="2"><span>Estables pero ajustados</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q5" value="3"><span>Estables con excedente</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q5" value="4"><span>Altos y diversificados</span><span class="num">4</span></label>
+        </div>
+        <div class="q"><p class="q-title">7. ¿Qué peso tiene esta inversión sobre tu patrimonio total?</p>
+          <label class="opt"><input type="radio" name="q6" value="1"><span>Es casi todo lo que tengo</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q6" value="2"><span>Más de la mitad</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q6" value="3"><span>Entre 25% y 50%</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q6" value="4"><span>Menos del 25%</span><span class="num">4</span></label>
+        </div>
+        <div class="q"><p class="q-title">8. ¿Qué preferís entre retorno y seguridad?</p>
+          <label class="opt"><input type="radio" name="q7" value="1"><span>3% seguro</span><span class="num">1</span></label>
+          <label class="opt"><input type="radio" name="q7" value="2"><span>6% con bajas leves</span><span class="num">2</span></label>
+          <label class="opt"><input type="radio" name="q7" value="3"><span>10% con caídas moderadas</span><span class="num">3</span></label>
+          <label class="opt"><input type="radio" name="q7" value="4"><span>15%+ asumiendo caídas fuertes</span><span class="num">4</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="sec-label">Datos para la propuesta</p>
+      <div class="row">
+        <div class="field"><label>Monto a invertir (USD)</label><input type="number" id="monto" min="0" step="500" placeholder="15000"></div>
+        <div class="field"><label>Moneda</label>
+          <select id="moneda"><option>USD</option><option>ARS</option><option>Mixto</option></select></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>¿Aportes periódicos?</label>
+          <select id="frecAporte"><option value="No">No</option><option>Mensual</option><option>Trimestral</option><option>Semestral</option></select></div>
+        <div class="field"><label>Monto por aporte (USD)</label><input type="number" id="montoAporte" min="0" step="100" placeholder="500"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>¿Tenés fondo de emergencia aparte?</label>
+          <select id="fondo"><option value="Si">Sí, esta inversión es extra</option><option value="No">No, es mi colchón</option></select></div>
+        <div class="field"><label>Objetivo del dinero</label>
+          <select id="objetivo"><option value="crec">Crecimiento</option><option value="renta">Renta periódica</option><option value="mix">Mixto</option></select></div>
+      </div>
+      <div class="field"><label>Exclusiones o preferencias</label>
+        <textarea id="exclusiones" placeholder="Ej.: sin cripto, evitar tal sector, criterios éticos…"></textarea></div>
+    </div>
+
+    <div id="resultado">
+      <div class="res-card">
+        <div class="res-top">
+          <span class="perfil" id="perfilOut">Completá las 8 preguntas</span>
+          <span class="score" id="scoreOut">— / 32</span>
+        </div>
+        <div class="alloc" id="alloc"></div>
+        <div class="note" id="overrideNote" style="display:none"></div>
+        <button class="btn btn-wa" id="btnWa" disabled><span>Enviar mis respuestas por WhatsApp</span></button>
+        <button class="btn btn-copy" id="btnCopy" disabled>o copiar el resumen</button>
+        <p class="miss" id="missMsg"></p>
+      </div>
+    </div>
+  </main>
+  <footer>
+    Material educativo / research. No constituye recomendación personalizada de inversión.
+    Toda inversión implica riesgo de pérdida de capital; los rendimientos pasados no garantizan resultados futuros.
+  </footer>
+</div>
+
+<script>
+/* Si el JS corre (navegador real), ocultamos el cartel de "abrí en el navegador" */
+(function(){ var b=document.getElementById("jsbanner"); if(b) b.style.display="none"; })();
+/* ====== CONFIGURÁ TU NÚMERO DE WHATSAPP ACÁ ======
+   Formato: código de país + número, solo dígitos (sin +, sin 0, sin 15).
+   Ej. Argentina: 54 9 11 1234-5678  ->  "5491112345678"            */
+const ASESOR_WA = "5492944355550";
+/* ================================================== */
+
+const QUESTIONS = [
+  ["¿Cuándo vas a necesitar este dinero?",
+    ["Menos de 2 años","2 a 5 años","5 a 10 años","Más de 10 años"]],
+  ["¿Cuál es tu objetivo principal?",
+    ["Preservar el capital, no perder","Generar una renta estable","Crecer de forma equilibrada","Maximizar crecimiento, banco la volatilidad"]],
+  ["Si tu inversión cae 20% en un mes, ¿qué hacés?",
+    ["Vendo todo, no aguanto","Vendo una parte","No toco nada, espero","Compro más, está barato"]],
+  ["¿Cuál es tu experiencia invirtiendo?",
+    ["Nula, es mi primera vez","Básica (plazo fijo, FCI)","Media (acciones, bonos, CEDEARs)","Alta (opero activo, entiendo riesgo)"]],
+  ["¿Cuánto podés perder sin afectar tu vida?",
+    ["Nada, necesito este dinero","Hasta 10%","Hasta 25%","25% o más, es capital que me sobra"]],
+  ["¿Cómo son tus ingresos?",
+    ["Inestables / variables","Estables pero ajustados","Estables con excedente","Altos y diversificados"]],
+  ["¿Qué peso tiene esta inversión sobre tu patrimonio total?",
+    ["Es casi todo lo que tengo","Más de la mitad","Entre 25% y 50%","Menos del 25%"]],
+  ["¿Qué preferís entre retorno y seguridad?",
+    ["3% seguro","6% con bajas leves","10% con caídas moderadas","15%+ asumiendo caídas fuertes"]],
+];
+
+const PROFILES = [
+  {max:14, name:"Conservador",          rv:15, rf:65, liq:18, alt:2},
+  {max:20, name:"Moderado-conservador", rv:30, rf:50, liq:12, alt:8},
+  {max:26, name:"Moderado-agresivo",    rv:55, rf:30, liq:8,  alt:7},
+  {max:32, name:"Agresivo",             rv:78, rf:7,  liq:5,  alt:10},
+];
+const CLASSES = [
+  {key:"rv",  label:"Renta variable", c:"#5b9bd5"},
+  {key:"rf",  label:"Renta fija",     c:"#4caf93"},
+  {key:"liq", label:"Liquidez",       c:"#b0b0a8"},
+  {key:"alt", label:"Alternativos",   c:"#e0a93b"},
+];
+
+const answers = Array(8).fill(null);
+document.querySelectorAll("#preguntas .q").forEach((div, qi) => {
+  div.querySelectorAll('input[type=radio]').forEach(inp => {
+    inp.addEventListener("change", () => {
+      answers[qi] = parseInt(inp.value, 10);
+      div.querySelectorAll(".opt").forEach(e => e.classList.remove("sel"));
+      inp.closest(".opt").classList.add("sel");
+      render();
+    });
+  });
+});
+
+const fmt = n => "US$ " + Math.round(n).toLocaleString("es-AR");
+const $ = id => document.getElementById(id);
+
+function computeProfile(total){
+  // banda por puntaje total
+  let idx = PROFILES.findIndex(p => total <= p.max);
+  const notes = [];
+  // Regla de oro: tolerancia emocional (preg 3 y 8) acota a la capacidad real
+  const emo = (answers[2]||0) + (answers[7]||0);      // 2..8
+  if (emo <= 4 && idx > 1){ idx = 1; notes.push("Tu reacción ante caídas (preg. 3 y 8) es baja: se aplica un perfil más conservador que el puntaje."); }
+  // Capacidad: sin fondo de emergencia, baja un escalón
+  if ($("fondo").value === "No" && idx > 0){ idx -= 1; notes.push("Esta inversión es tu fondo de emergencia: se baja un escalón de riesgo (la liquidez va primero)."); }
+  return {p: PROFILES[idx], notes};
+}
+
+function render(){
+  const answered = answers.filter(a=>a!==null).length;
+  const total = answers.reduce((a,b)=>a+(b||0),0);
+  const complete = answered === 8;
+
+  if (!complete){
+    $("perfilOut").textContent = "Completá las 8 preguntas";
+    $("scoreOut").textContent = total + " / 32  ("+answered+"/8)";
+    $("alloc").innerHTML = "";
+    $("overrideNote").style.display = "none";
+    $("btnWa").disabled = true; $("btnCopy").disabled = true;
+    $("missMsg").textContent = "Faltan "+(8-answered)+" pregunta(s).";
+    return;
+  }
+  $("missMsg").textContent = "";
+  const {p, notes} = computeProfile(total);
+
+  // ajuste por objetivo
+  let alloc = {rv:p.rv, rf:p.rf, liq:p.liq, alt:p.alt};
+  const obj = $("objetivo").value;
+  if (obj === "renta"){ const s=Math.min(15,alloc.rv); alloc.rv-=s; alloc.rf+=s; }
+  if (obj === "crec"){ const s=Math.min(10,alloc.rf); alloc.rf-=s; alloc.rv+=s; }
+
+  $("perfilOut").textContent = p.name;
+  $("scoreOut").textContent = total + " / 32";
+
+  const monto = parseFloat($("monto").value) || 0;
+  $("alloc").innerHTML = "";
+  CLASSES.forEach(cl => {
+    const pct = alloc[cl.key];
+    const usdTxt = monto>0 ? " · "+fmt(monto*pct/100) : "";
+    $("alloc").insertAdjacentHTML("beforeend",
+      '<div class="bar-row">'+
+        '<div class="bar-lbl"><span>'+cl.label+'</span><span>'+pct+'%'+usdTxt+'</span></div>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+cl.c+'"></div></div>'+
+      '</div>');
+  });
+
+  if (notes.length){ $("overrideNote").style.display="block"; $("overrideNote").innerHTML = notes.join("<br>"); }
+  else $("overrideNote").style.display="none";
+
+  $("btnWa").disabled = false; $("btnCopy").disabled = false;
+  window._resumen = buildResumen(p, total, alloc, monto, notes);
+}
+
+function buildResumen(p, total, alloc, monto, notes){
+  const nombre = $("nombre").value.trim() || "(sin nombre)";
+  const contacto = $("contacto").value.trim();
+  const L = [];
+  L.push("*PERFIL DEL INVERSOR*");
+  L.push("Nombre: "+nombre + (contacto? "  ·  "+contacto : ""));
+  L.push("Puntaje: "+total+"/32  →  Perfil: "+p.name);
+  L.push("");
+  L.push("*Respuestas:*");
+  QUESTIONS.forEach((q,i)=>{ L.push((i+1)+". "+q[1][answers[i]-1]+" ("+answers[i]+")"); });
+  L.push("");
+  L.push("*Datos para la propuesta:*");
+  L.push("Monto: "+(monto>0?fmt(monto):"(s/d)")+"  ·  Moneda: "+$("moneda").value);
+  const fr = $("frecAporte").value;
+  L.push("Aportes: "+fr + (fr!=="No" && $("montoAporte").value ? " de "+fmt(parseFloat($("montoAporte").value)) : ""));
+  L.push("Fondo de emergencia aparte: "+$("fondo").value);
+  L.push("Objetivo: "+$("objetivo").selectedOptions[0].text);
+  const ex = $("exclusiones").value.trim(); if(ex) L.push("Exclusiones: "+ex);
+  L.push("");
+  L.push("*Cartera sugerida:*");
+  CLASSES.forEach(cl=>{ const pct=alloc[cl.key]; L.push("- "+cl.label+": "+pct+"%"+(monto>0?" ("+fmt(monto*pct/100)+")":"")); });
+  if (notes.length){ L.push(""); L.push("Ajustes: "+notes.join(" / ")); }
+  return L.join("\n");
+}
+
+$("btnWa").addEventListener("click", ()=>{
+  const txt = window._resumen || "";
+  if (ASESOR_WA.includes("X")){
+    copyText(txt);
+    alert("Aún no está configurado el número de WhatsApp del asesor.\nSe copió el resumen al portapapeles: pegalo y envialo por el medio que prefieras.");
+    return;
+  }
+  window.open("https://wa.me/"+ASESOR_WA+"?text="+encodeURIComponent(txt), "_blank");
+});
+$("btnCopy").addEventListener("click", ()=>{ copyText(window._resumen||""); });
+function copyText(t){
+  navigator.clipboard.writeText(t).then(
+    ()=>{ const b=$("btnCopy"); const o=b.textContent; b.textContent="✓ Resumen copiado"; setTimeout(()=>b.textContent=o,1800); },
+    ()=>{ prompt("Copiá el resumen:", t); }
+  );
+}
+
+["monto","moneda","frecAporte","montoAporte","fondo","objetivo","exclusiones","nombre","contacto"]
+  .forEach(id => $(id).addEventListener("input", render));
+render();
+</script>
+</body>
+</html>
